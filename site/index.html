@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Azure Front Door + WAF</title>
+  <link rel="stylesheet" href="/assets/app.css" />
+</head>
+<body>
+  <header class="hero">
+    <span class="badge">Live · served through Azure Front Door</span>
+    <h1>Static SPA behind Front Door + WAF</h1>
+    <p class="subtitle">Blob Storage origin, locked down except via the CDN.</p>
+    <nav>
+      <a href="/" data-route="/">Home</a>
+      <a href="/about" data-route="/about">About</a>
+      <a href="/missing-page" data-route="/missing-page">Broken link (SPA fallback test)</a>
+    </nav>
+  </header>
+
+  <main id="view"></main>
+
+  <section class="infra-card" aria-label="Live infrastructure info">
+    <h2>This response, live</h2>
+    <p class="infra-note">Read from the actual HTTP response just now — not hardcoded.</p>
+    <dl id="infra-list">
+      <div class="infra-row"><dt>Hostname</dt><dd id="infra-host">…</dd></div>
+      <div class="infra-row"><dt>Protocol</dt><dd id="infra-protocol">…</dd></div>
+      <div class="infra-row"><dt>HTTP version</dt><dd id="infra-http-version">…</dd></div>
+      <div class="infra-row"><dt>Front Door edge ref</dt><dd id="infra-azure-ref">…</dd></div>
+      <div class="infra-row"><dt>Response time</dt><dd id="infra-timing">…</dd></div>
+    </dl>
+  </section>
+
+  <section class="infra-card" aria-label="Live verification checks">
+    <h2>Live verification</h2>
+    <p class="infra-note">Each row is a real check run by your browser just now, against the acceptance criteria for this deployment.</p>
+    <dl id="check-list">
+      <div class="check-row"><dt>HTTPS enforced</dt><dd><span class="status" id="check-https">…</span></dd></div>
+      <div class="check-row"><dt>Served via Azure Front Door</dt><dd><span class="status" id="check-frontdoor">…</span></dd></div>
+      <div class="check-row"><dt>Static assets load correctly</dt><dd><span class="status" id="check-assets">…</span></dd></div>
+      <div class="check-row"><dt>SPA fallback returns 200 for unknown route</dt><dd><span class="status" id="check-spa">…</span></dd></div>
+      <div class="check-row">
+        <dt>WAF blocks a malicious-looking request</dt>
+        <dd><button id="btn-waf-check">Run check</button> <span class="status" id="check-waf">not run</span></dd>
+      </div>
+      <div class="check-row">
+        <dt>Origin unreachable directly (bypassing Front Door)</dt>
+        <dd><span class="status status-info">verify with az CLI</span></dd>
+      </div>
+    </dl>
+    <p class="infra-note">The WAF check runs on demand rather than automatically, so a normal page load never sends attack-shaped traffic. Origin lockdown can't be verified honestly from browser JS — a cross-origin fetch to the storage endpoint gets blocked by CORS policy regardless of whether Azure's network firewall would allow or deny it, so "blocked" would show even when it shouldn't. That one is verified with the Azure CLI instead (see the README).</p>
+  </section>
+
+  <footer>
+    <p>Storage → Front Door Premium (Private Link) → WAF (Prevention) → you.</p>
+  </footer>
+
+  <script src="/assets/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,36 @@
+# Copy to terraform.tfvars and replace the placeholders.
+
+environment         = "dev"
+owner               = "example-team"
+location            = "northeurope"
+resource_group_name = "rg-dev-static-website"
+
+# A domain you own; custom_domain_name must be a subdomain of dns_zone_name.
+custom_domain_name           = "app.example.com"
+dns_zone_name                = "example.com"
+dns_zone_resource_group_name = "rg-dev-dns"
+
+# Public IP of the machine that publishes content (curl -s ifconfig.me).
+management_ip_allowlist = ["203.0.113.10"]
+
+# Storage
+storage_account_tier             = "Standard"
+storage_account_replication_type = "GRS"
+blob_retention_days              = 7
+
+# Front Door. The origin is the blob endpoint, so the probe path needs /$web.
+health_probe_path                = "/$web/index.html"
+health_probe_interval_in_seconds = 120
+enable_compression               = true
+cache_duration_days              = 7
+
+# WAF
+waf_mode                           = "Prevention"
+waf_rate_limit_threshold           = 100
+waf_rate_limit_duration_in_minutes = 1
+waf_drs_version                    = "1.1"
+waf_bot_manager_version            = "1.0"
+
+tags = {
+  Project = "static-website"
+}

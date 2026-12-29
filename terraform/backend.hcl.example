@@ -1,0 +1,5 @@
+# Copy to backend.hcl, then: terraform init -backend-config=backend.hcl
+resource_group_name  = "<state-resource-group>"
+storage_account_name = "<state-storage-account>"
+container_name       = "tfstate"
+key                  = "az-frontdoor-private-static-site.tfstate"
